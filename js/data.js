@@ -1,0 +1,255 @@
+"use strict";
+// Game data for Mothership 1e, Player's Survival Guide v1.2. Descriptions are paraphrased, not copied.
+
+// name: [rank, prerequisites (any one of), description]
+const SKILLS = {
+  "Linguistics": ["Trained",[],"Reading, speaking and decoding languages, living, dead or artificial."],
+  "Zoology": ["Trained",[],"Animal biology and behavior."],
+  "Botany": ["Trained",[],"Plant life: identifying, growing and using it."],
+  "Geology": ["Trained",[],"Rock, soil, minerals and the ground you are standing on."],
+  "Industrial Equipment": ["Trained",[],"Operating heavy machinery such as loaders, drills and cranes."],
+  "Jury-Rigging": ["Trained",[],"Making it work with the wrong parts and no time."],
+  "Chemistry": ["Trained",[],"Substances, reactions, and what not to mix."],
+  "Computers": ["Trained",[],"Everyday fluency with networks, terminals and software."],
+  "Zero-G": ["Trained",[],"Moving and working in vacuum suits and without gravity."],
+  "Mathematics": ["Trained",[],"Numbers, proofs, and spotting patterns in them."],
+  "Art": ["Trained",[],"Making, performing or understanding creative work."],
+  "Archaeology": ["Trained",[],"Ancient cultures and what they left behind."],
+  "Theology": ["Trained",[],"Faiths, doctrine and the people who live by them."],
+  "Military Training": ["Trained",[],"Basic training: drill, discipline, small-unit procedure."],
+  "Rimwise": ["Trained",[],"Street sense for the Outer Rim: customs, black markets, who to avoid."],
+  "Athletics": ["Trained",[],"Running, climbing, swimming and physical contests."],
+  "Psychology": ["Expert",["Linguistics","Zoology","Botany"],"Understanding minds, and calming or reading people."],
+  "Pathology": ["Expert",["Zoology","Botany"],"Causes, spread and effects of disease."],
+  "Field Medicine": ["Expert",["Zoology","Botany"],"Emergency care with whatever is in the bag."],
+  "Ecology": ["Expert",["Botany","Geology"],"How organisms and their environment hold together, or fall apart."],
+  "Asteroid Mining": ["Expert",["Geology","Industrial Equipment"],"Finding and extracting ore in space."],
+  "Mechanical Repair": ["Expert",["Industrial Equipment","Jury-Rigging"],"Fixing broken machines properly."],
+  "Explosives": ["Expert",["Jury-Rigging","Chemistry","Military Training"],"Building, placing and disarming bombs."],
+  "Pharmacology": ["Expert",["Chemistry"],"Drugs: doses, interactions and manufacture."],
+  "Hacking": ["Expert",["Computers"],"Getting into systems that would rather keep you out."],
+  "Piloting": ["Expert",["Zero-G"],"Flying ships and other craft."],
+  "Physics": ["Expert",["Mathematics"],"Matter, energy and the laws that bind them."],
+  "Mysticism": ["Expert",["Art","Archaeology","Theology"],"Hidden traditions, symbols and altered states."],
+  "Wilderness Survival": ["Expert",["Botany","Military Training"],"Shelter, water, food and navigation far from help."],
+  "Firearms": ["Expert",["Military Training","Rimwise"],"Shooting, and maintaining what you shoot."],
+  "Hand-to-Hand Combat": ["Expert",["Military Training","Rimwise","Athletics"],"Brawling, grappling and melee weapons."],
+  "Sophontology": ["Master",["Psychology"],"The behavior and minds of non-human intelligence."],
+  "Exobiology": ["Master",["Pathology"],"Alien life."],
+  "Surgery": ["Master",["Pathology","Field Medicine"],"Operating on a living body."],
+  "Planetology": ["Master",["Ecology","Asteroid Mining"],"Whole worlds and how they work."],
+  "Robotics": ["Master",["Mechanical Repair"],"Designing, repairing and programming robots."],
+  "Engineering": ["Master",["Mechanical Repair"],"Designing and maintaining engines, structures and large systems."],
+  "Cybernetics": ["Master",["Mechanical Repair"],"Interfacing machines with living bodies."],
+  "Artificial Intelligence": ["Master",["Hacking"],"Building, reasoning with and outwitting machine minds."],
+  "Hyperspace": ["Master",["Piloting","Physics","Mysticism"],"Faster-than-light travel and what it does to you."],
+  "Xenoesotericism": ["Master",["Mysticism"],"Occult knowledge that did not come from humans."],
+  "Command": ["Master",["Piloting","Firearms"],"Leading people under pressure."]
+};
+
+// name: [damage, range, cost, shots (null = no ammo), wound type, anti-armor, description]
+const WEAPONS = {
+  "Boarding Axe": ["2d10","Adjacent",150,null,"Gore & Massive [+]",false,"Heavy breaching axe."],
+  "Combat Shotgun": ["4d10","Close",1400,4,"Gunshot",false,"Deals only 1d10 damage at Long Range or beyond."],
+  "Crowbar": ["1d5","Adjacent",25,null,"Blunt Force [+]",false,"[+] on Strength Checks to pry things open or lift heavy loads."],
+  "Flamethrower": ["2d10","Close",4000,4,"Fire & Explosives [+]",false,"The target makes a Body Save [-] or is set alight, taking 2d10 damage a round."],
+  "Flare Gun": ["1d5","Long",25,2,"Fire & Explosives [-]",false,"Fires a bright flare, visible day and night from far away."],
+  "Foam Gun": ["1","Close",500,3,"Blunt Force",false,"Sprays quick-hardening foam. The target makes a Body Save or is stuck, and needs a Strength Check [-] to break free."],
+  "Frag Grenade": ["3d10","Close",400,1,"Fire & Explosives",false,"On a hit, also damages everyone Adjacent to the target. Single use."],
+  "General-Purpose Machine Gun": ["4d10","Long",4500,5,"Gunshot [+]",false,"Two-handed, heavy. The barrel can be angled to shoot around corners."],
+  "Hand Welder": ["1d10","Adjacent",250,null,"Bleeding",false,"Cuts through airlock doors, given time."],
+  "Laser Cutter": ["1d100","Long",1200,6,"Bleeding [+] or Gore & Massive [+]",false,"Two-handed, heavy. Needs 1 round to recharge between shots."],
+  "Nail Gun": ["1d5","Close",150,32,"Bleeding",false,""],
+  "Pulse Rifle": ["3d10","Long",2400,5,"Gunshot",false,"The standard military rifle."],
+  "Revolver": ["1d10+1","Close",750,6,"Gunshot",false,""],
+  "Rigging Gun": ["1d10","Close",350,1,"Bleeding [+]",false,"Fires a barbed line on 100m of micro-filament. The target makes a Body Save or is tethered. Removing the barb deals a further 2d10 damage."],
+  "Scalpel": ["1d5","Adjacent",50,null,"Bleeding [+]",false,"Small and very sharp."],
+  "Smart Rifle": ["4d10","Extreme",5000,3,"Gunshot [+]",true,"Anti-Armor. [-] on Combat Checks at Close Range."],
+  "SMG": ["2d10","Long",1000,5,"Gunshot",false,"Can be fired one-handed."],
+  "Stun Baton": ["1d5","Adjacent",150,null,"Blunt Force",false,"The target makes a Body Save or is stunned for 1 round."],
+  "Tranq Pistol": ["1d5","Close",250,6,"Blunt Force",false,"If damage gets through, the target makes a Body Save or falls unconscious for 1d10 rounds."],
+  "Unarmed": ["Str/10","Adjacent",0,null,"Blunt Force",false,"Fists, feet and foreheads. Damage is your Strength divided by 10."],
+  "Vibechete": ["3d10","Adjacent",1000,null,"Bleeding + Gore & Massive",true,"Anti-Armor. When it causes a Wound, roll on both tables."]
+};
+
+// Weapons as they come in Loadouts: loaded shots and spare rounds
+const VARIANTS = {
+  "Combat Knife": {"base":"Scalpel","loaded":null,"spare":null,"damage":"1d5 [+]","desc":"Treat as a Scalpel with [+] on damage."},
+  "Utility Knife": {"base":"Scalpel","loaded":null,"spare":null,"desc":"Treat as a Scalpel."},
+  "Flamethrower (4 shots)": {"base":"Flamethrower","loaded":4,"spare":0},
+  "Flamethrower (1 charge)": {"base":"Flamethrower","loaded":1,"spare":0},
+  "Combat Shotgun (4 rounds)": {"base":"Combat Shotgun","loaded":4,"spare":0},
+  "Combat Shotgun (2 rounds)": {"base":"Combat Shotgun","loaded":2,"spare":0},
+  "Pulse Rifle (3 mags)": {"base":"Pulse Rifle","loaded":5,"spare":10},
+  "Smart Rifle (3 mags)": {"base":"Smart Rifle","loaded":3,"spare":6},
+  "Smart Rifle (2 mags)": {"base":"Smart Rifle","loaded":3,"spare":3},
+  "SMG (3 mags)": {"base":"SMG","loaded":5,"spare":10},
+  "Revolver (12 rounds)": {"base":"Revolver","loaded":6,"spare":6},
+  "Revolver (6 rounds)": {"base":"Revolver","loaded":6,"spare":0},
+  "Revolver (1 round)": {"base":"Revolver","loaded":1,"spare":0},
+  "General-Purpose Machine Gun (1 can)": {"base":"General-Purpose Machine Gun","loaded":5,"spare":0},
+  "Foam Gun (2 charges)": {"base":"Foam Gun","loaded":2,"spare":0},
+  "Tranq Pistol (3 shots)": {"base":"Tranq Pistol","loaded":3,"spare":0},
+  "Laser Cutter (1 extra battery)": {"base":"Laser Cutter","loaded":6,"spare":6},
+  "Rigging Gun (1 shot)": {"base":"Rigging Gun","loaded":1,"spare":0},
+  "Nail Gun (32 rounds)": {"base":"Nail Gun","loaded":32,"spare":0},
+  "Flare Gun (2 rounds)": {"base":"Flare Gun","loaded":2,"spare":0}
+};
+
+// name: [AP, damage reduction, oxygen hours, speed, cost, description]
+const ARMOR = {
+  "Standard Crew Attire": [1,0,0,"Normal",100,"Ordinary shipboard clothing."],
+  "Vaccsuit": [3,0,12,"[-]",10000,"Worn in space. Comes with headlamp, short-range comms and radiation shielding. If punctured, it decompresses within 1d5 rounds."],
+  "Hazard Suit": [5,0,1,"Normal",4000,"For exploring hostile planets. Air filter, extreme temperature and radiation protection, headlamp and short-range comms. Recycles water, so 1 liter lasts 4 days."],
+  "Standard Battle Dress": [7,0,0,"Normal",2000,"Light plate with short-range comms, common among marines and mercenaries."],
+  "Advanced Battle Dress": [10,3,1,"[-]",12000,"Damage Reduction 3. Powered: [+] on Strength Checks. Includes HUD, body cam, headlamp, short-range comms and radiation shielding."]
+};
+
+// Clothing found only in Loadouts: AP
+const CLOTHING = {
+  "Tank Top and Camo Pants": 1,
+  "Fatigues": 2,
+  "Dress Uniform": 1,
+  "Manufacturer Supplied Attire": 1,
+  "Corporate Attire": 1,
+  "Lab Coat": 1,
+  "Scrubs": 1,
+  "Civilian Clothes": 1,
+  "Heavy Duty Work Clothes": 2,
+  "Lounge Wear": 1
+};
+
+// name: [cost, description]
+const EQUIPMENT = {
+  "Assorted Tools": [20,"Hand tools. Usable as weapons in a pinch for 1d5 damage."],
+  "Automed (x5)": [1500,"Nanotech pills. Each gives [+] on Body Saves against disease and poison, and on attempts to heal by resting."],
+  "Battery (High Power)": [500,"Runs laser cutters, salvage drones and similar gear. Recharges in 1 hour on mains power or 6 hours on solar. Waterproofing costs 500cr more."],
+  "Binoculars": [150,"20x magnification. Night vision +300cr, thermal vision +1kcr."],
+  "Bioscanner": [3000,"Detects signs of life and their position at Long Range, but not what they are. Some materials block it."],
+  "Body Cam": [50,"Streams video from your clothing to a control center. Night vision +300cr, thermal vision +1kcr."],
+  "Chemlight (x5)": [5,"Disposable glowsticks, dim light out to 1m."],
+  "Cybernetic Diagnostic Scanner": [2000,"Diagnoses physical and mental faults in androids and other cybernetic beings. Androids often distrust it."],
+  "Electronic Tool Set": [100,"Everything needed for detailed electronics work."],
+  "Emergency Beacon": [2000,"Launches a flare, beeps loudly and calls on all radio channels nearby. A radio jammer blocks the signal."],
+  "Exoloader": [100000,"Powered lifting frame, up to 5000kg. Its claws deal 1 Wound. Fits only over Standard Crew Attire or Standard Battle Dress. 48 hours per battery."],
+  "Explosives & Detonator": [500,"Opens an airlock. Everything in Close Range makes a Body Save or takes a Fire & Explosives Wound. The detonator works at Long Range and can be jammed."],
+  "First Aid Kit": [75,"Dressings and supplies to stop bleeding and treat minor injuries."],
+  "Flashlight": [30,"Lights the 10m ahead of you. Handheld or shoulder mounted."],
+  "Foldable Stretcher": [150,"Packs into a rucksack and unfolds to about 2m, so a patient can be strapped down and moved safely."],
+  "Geiger Counter": [20,"Detects radiation and shows its level."],
+  "Heads-Up Display (HUD)": [100,"See through your unit's body cams and connect to smart-link weapons."],
+  "Infrared Goggles": [1500,"See heat signatures, sometimes hours old. Night vision +300cr."],
+  "Jetpack": [75000,"Flies up to 100m high at up to 100km/h for 2 hours. Deals 1d100 [+] damage if destroyed. Refuels for 200cr."],
+  "Lockpick Set": [40,"Tools for bypassing basic airlocks and electronic doors."],
+  "Long-range Comms": [1000,"Rucksack-sized radio that reaches from the surface to a ship."],
+  "Mag-boots": [350,"Walk on a ship's hull or any magnetic surface."],
+  "Medscanner": [8000,"Scans a living or dead body for disease and abnormalities without cutting it open. Full results may need time and a lab."],
+  "MoHab Unit": [1000,"Camping set: tent, canteen, stove, rucksack, compass and sleeping bag."],
+  "MRE (x7)": [70,"Field rations. Each feeds one person for a day, not counting water."],
+  "Mylar Blanket": [10,"Reflects body heat, for patients in shock or extreme cold."],
+  "Oxygen Tank": [50,"Gives a vaccsuit up to 12 hours of air, or 4 under stress. Explosive."],
+  "Paracord (50m)": [10,"Light nylon rope."],
+  "Patch Kit (x3)": [200,"Seals a punctured vaccsuit so it is spaceworthy again. A patched suit has AP 1."],
+  "Personal Locator": [200,"Lets a control center or ship's bridge track your position."],
+  "Pet (Organic)": [200000,"Small or medium animal; large or rare ones cost 2d10 times more. 1 Wound (10 Health), Instinct 2d10+40, 1 Trained Skill. [+] on your Rest Saves. Gain 1 Stress when it is hurt. If it dies, make a Panic Check and raise your Minimum Stress by 1."],
+  "Pet (Synthetic)": [15000,"Small or medium robot animal; large or rare ones cost 2d10 times more. 2 Wounds (15 Health), Instinct 2d10+30, 2 Trained Skills or 1 Expert Skill. +5 to your Rest Saves. When it is hurt, make a Sanity Save or gain 1 Stress. Gain 1 Stress if it is destroyed."],
+  "Portable Computer Terminal": [1500,"Screen and keyboard for general computing and for hacking into other systems."],
+  "Radiation Pills (x5)": [200,"Take 1d5 damage to lower your Radiation Level by 1 for 2d10 minutes."],
+  "Radio Jammer": [4000,"Rucksack-sized. Scrambles all radio signals within 100km while active."],
+  "Rebreather": [500,"Filters toxic air, or allows up to 20 minutes underwater at a time. Can take an oxygen tank."],
+  "Rucksack": [50,"Large, tough and waterproof."],
+  "Salvage Drone": [10000,"Remote drone needing both hands to fly. 450m altitude, 3km range, 2 hours per battery, carries 20-30kg, records and streams video. Can mount up to two compatible devices, such as a bioscanner or laser cutter."],
+  "Sample Collection Kit": [50,"Takes vital signs, DNA and other samples in the field. Full analysis may need a lab."],
+  "Short-range Comms": [100,"Ship to ship at a reasonable distance, or about a dozen kilometers on a surface. Can be jammed."],
+  "Smart-link Add-On": [10000,"For ranged weapons: remote viewing, recording and firing, and +5 damage."],
+  "Stimpak": [1000,"Cures cryosickness, lowers Stress by 1, restores 1d10 Health and gives [+] on all rolls for 1d10 minutes. Then roll 1d10: if it is under the doses taken in the last 24 hours, make a Death Save."],
+  "Water Filtration Device": [50,"Filters 4 liters an hour from even foul water."]
+};
+
+// Items found only in Loadouts: description
+const LOADOUT_ITEMS = {
+  "Camping Gear": "Basic outdoor kit.",
+  "Dog (pet)": "See Pet (Organic).",
+  "Leash": "",
+  "Tennis Ball": "",
+  "Challenge Coin": "",
+  "Satchel": "",
+  "Defibrillator": "",
+  "Screwdriver": "Use as Assorted Tools.",
+  "Paracord (100m)": "Light nylon rope.",
+  "Small Pet (organic)": "See Pet (Organic).",
+  "Pen Knife": "",
+  "Jump-9 Ticket (destination blank)": "",
+  "VIP Corporate Key Card": "",
+  "Lab Rat (pet)": "See Pet (Organic).",
+  "Vaccine (1 dose)": "",
+  "Filter Mask": "",
+  "Vial of Acid": "",
+  "Duct Tape": "",
+  "Briefcase": "",
+  "Prescription Pad": "",
+  "Fountain Pen (Poison Injector)": "",
+  "Toolbelt with Assorted Tools": "Usable as Assorted Tools.",
+  "Shovel": "",
+  "Spanner (tool)": "",
+  "Cigarettes": "",
+  "Drill": "Use as Assorted Tools.",
+  "Extension Cord (20m)": "",
+  "Cat (pet)": "See Pet (Organic).",
+  "Head Lamp": "",
+  "Lunch Box": "",
+  "Subsurface Scanner": "",
+  "Six Pack of Beer": ""
+};
+
+// Index is the d10 result, 0 to 9
+const LOADOUTS = {
+  Marine: [
+    ["Tank Top and Camo Pants","Combat Knife","Stimpak","Stimpak","Stimpak","Stimpak","Stimpak"],
+    ["Advanced Battle Dress","Flamethrower (4 shots)","Boarding Axe"],
+    ["Standard Battle Dress","Combat Shotgun (4 rounds)","Rucksack","Camping Gear"],
+    ["Standard Battle Dress","Pulse Rifle (3 mags)","Infrared Goggles"],
+    ["Standard Battle Dress","Smart Rifle (3 mags)","Binoculars","Personal Locator"],
+    ["Standard Battle Dress","SMG (3 mags)","MRE (x7)"],
+    ["Fatigues","Combat Shotgun (2 rounds)","Dog (pet)","Leash","Tennis Ball"],
+    ["Fatigues","Revolver (12 rounds)","Frag Grenade"],
+    ["Dress Uniform","Revolver (1 round)","Challenge Coin"],
+    ["Advanced Battle Dress","General-Purpose Machine Gun (1 can)","Heads-Up Display (HUD)"]
+  ],
+  Android: [
+    ["Vaccsuit","Smart Rifle (2 mags)","Infrared Goggles","Mylar Blanket"],
+    ["Vaccsuit","Revolver (12 rounds)","Long-range Comms","Satchel"],
+    ["Hazard Suit","Revolver (6 rounds)","Defibrillator","First Aid Kit","Flashlight"],
+    ["Hazard Suit","Foam Gun (2 charges)","Sample Collection Kit","Screwdriver"],
+    ["Standard Battle Dress","Tranq Pistol (3 shots)","Paracord (100m)"],
+    ["Standard Crew Attire","Stun Baton","Small Pet (organic)"],
+    ["Standard Crew Attire","Scalpel","Bioscanner"],
+    ["Standard Crew Attire","Frag Grenade","Pen Knife"],
+    ["Manufacturer Supplied Attire","Jump-9 Ticket (destination blank)"],
+    ["Corporate Attire","VIP Corporate Key Card"]
+  ],
+  Scientist: [
+    ["Hazard Suit","Tranq Pistol (3 shots)","Bioscanner","Sample Collection Kit"],
+    ["Hazard Suit","Flamethrower (1 charge)","Stimpak","Electronic Tool Set"],
+    ["Vaccsuit","Rigging Gun (1 shot)","Sample Collection Kit","Flashlight","Lab Rat (pet)"],
+    ["Vaccsuit","Foam Gun (2 charges)","Foldable Stretcher","First Aid Kit","Radiation Pills (x5)"],
+    ["Lab Coat","Screwdriver","Medscanner","Vaccine (1 dose)"],
+    ["Lab Coat","Cybernetic Diagnostic Scanner","Portable Computer Terminal"],
+    ["Scrubs","Scalpel","Automed (x5)","Oxygen Tank","Filter Mask"],
+    ["Scrubs","Vial of Acid","Mylar Blanket","First Aid Kit"],
+    ["Standard Crew Attire","Utility Knife","Cybernetic Diagnostic Scanner","Duct Tape"],
+    ["Civilian Clothes","Briefcase","Prescription Pad","Fountain Pen (Poison Injector)"]
+  ],
+  Teamster: [
+    ["Vaccsuit","Laser Cutter (1 extra battery)","Patch Kit (x3)","Toolbelt with Assorted Tools"],
+    ["Vaccsuit","Revolver (6 rounds)","Crowbar","Flashlight"],
+    ["Vaccsuit","Rigging Gun (1 shot)","Shovel","Salvage Drone"],
+    ["Hazard Suit","Vibechete","Spanner (tool)","Camping Gear","Water Filtration Device"],
+    ["Heavy Duty Work Clothes","Explosives & Detonator","Cigarettes"],
+    ["Heavy Duty Work Clothes","Drill","Paracord (100m)","Salvage Drone"],
+    ["Standard Crew Attire","Combat Shotgun (4 rounds)","Extension Cord (20m)","Cat (pet)"],
+    ["Standard Crew Attire","Nail Gun (32 rounds)","Head Lamp","Toolbelt with Assorted Tools","Lunch Box"],
+    ["Standard Crew Attire","Flare Gun (2 rounds)","Water Filtration Device","Personal Locator","Subsurface Scanner"],
+    ["Lounge Wear","Crowbar","Stimpak","Six Pack of Beer"]
+  ]
+};
